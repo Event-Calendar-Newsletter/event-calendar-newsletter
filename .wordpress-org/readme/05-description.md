@@ -16,7 +16,7 @@ You’ll be able to transform your events calendar into a newsletter-friendly fo
 
 Event Calendar Newsletter automatically pulls event details from the WordPress event calendar plugin you have installed on your site and generates a newsletter-friendly layout based on the specific event details you want to include.
 
-If you have a WordPress event calendar installed on your website, you can begin using Event Calendar Newsletter right away. If you don’t have a WordPress event calendar, install one! You can use one of six free plugins (see below, [more in Pro](https://eventcalendarnewsletter.com/?utm_source=wordpress.org&utm_medium=link&utm_campaign=event-cal-readme&utm_content=description)). You’ll just need to install the Event Calendar Newsletter plugin and follow the instructions on [setting up an event calendar in WordPress](https://eventcalendarnewsletter.com/docs/set-event-calendar-wordpress-site/?utm_source=wordpress.org&utm_medium=link&utm_campaign=event-cal-readme&utm_content=description).
+If you have a WordPress event calendar installed on your website, you can begin using Event Calendar Newsletter right away. If you don’t have a WordPress event calendar, install one! You can use one of seven free plugins (see below, [more in Pro](https://eventcalendarnewsletter.com/?utm_source=wordpress.org&utm_medium=link&utm_campaign=event-cal-readme&utm_content=description)). You’ll just need to install the Event Calendar Newsletter plugin and follow the instructions on [setting up an event calendar in WordPress](https://eventcalendarnewsletter.com/docs/set-event-calendar-wordpress-site/?utm_source=wordpress.org&utm_medium=link&utm_campaign=event-cal-readme&utm_content=description).
 
 Event Calendar Newsletter works seamlessly with the following WordPress event calendars:
 
@@ -26,6 +26,7 @@ Event Calendar Newsletter works seamlessly with the following WordPress event ca
 * Simple Calendar (aka Google Calendar Events)
 * WP Event Manager
 * Eventin
+* Sugar Calendar
 
 Events Calendar Newsletter Pro supports all of the above-mentioned event calendars in addition to:
 
@@ -37,7 +38,6 @@ Events Calendar Newsletter Pro supports all of the above-mentioned event calenda
 * Calendarize it!
 * Eventum (by Templatic)
 * EventPrime
-* Sugar Calendar
 * My Calendar - Accessible Event Manager
 * EventKoi
 * Event Booking Manager for WooCommerce

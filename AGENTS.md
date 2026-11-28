@@ -40,7 +40,7 @@ Calendar-specific filters are passed as extra settings with the same names as th
 
 ### Supported calendars
 
-Free: The Events Calendar (`the-events-calendar`), Events Manager (`events-manager`), Event Organiser (`event-organiser`), All-in-One Event Calendar (`all-in-one-event-calendar`), Simple Calendar (`google-calendar-events`), Ajax Event Calendar (`ajax-calendar`), WP Event Manager (`wp-event-manager`), Eventin (`eventin`). Other calendars, listed in `ecn_available_pro_calendars()`, need Pro; `get-calendars` returns any that are active as `unsupported_calendars`.
+Free: The Events Calendar (`the-events-calendar`), Events Manager (`events-manager`), Event Organiser (`event-organiser`), All-in-One Event Calendar (`all-in-one-event-calendar`), Simple Calendar (`google-calendar-events`), Ajax Event Calendar (`ajax-calendar`), WP Event Manager (`wp-event-manager`), Eventin (`eventin`), Sugar Calendar (`sugar-calendar`). Other calendars, listed in `ecn_available_pro_calendars()`, need Pro; `get-calendars` returns any that are active as `unsupported_calendars`.
 
 ## Code layout
 

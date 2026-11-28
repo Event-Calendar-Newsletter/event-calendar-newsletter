@@ -1,3 +1,3 @@
 significance: minor
 type: added
-entry: Support for WP Event Manager and Eventin events.
+entry: Support for WP Event Manager, Eventin and Sugar Calendar events, which no longer need Pro.
