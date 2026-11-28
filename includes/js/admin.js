@@ -50,7 +50,9 @@ var ecn = ecn || {};
             'click #fetch_events': 'fetchEvents',
             'click #insert_placeholder': 'insertPlaceholder',
             'change select[name="event_calendar"]': 'pluginChanged',
-            'click #select_html_results': 'selectHTMLResults',
+            'click #ecn_copy_html': 'copyHTML',
+            'click #ecn_copy_formatted': 'copyFormatted',
+            'click #ecn_suggested_range': 'useSuggestedRange',
             'click .nav-tab': 'selectNavTab',
             'change input[name="design"]': 'changeDesign'
         },
@@ -63,12 +65,79 @@ var ecn = ecn || {};
             }
         },
 
-        selectHTMLResults: function() {
-            this.$('#output_html').focus();
-            this.$('#output_html').select();
+        showCopied: function(button) {
+            var $button = $(button), label = $button.data('label') || $button.text();
+            $button.data('label', label).text($button.data('copied'));
+            setTimeout(function() { $button.text(label); }, 1500);
+        },
+
+        copyHTML: function(event) {
+            var self = this, html = this.$('#output_html').val();
+            var fallback = function() {
+                self.selectTab('results_html_tab');
+                self.$('#output_html').focus().select();
+                if (document.execCommand('copy')) {
+                    self.showCopied(event.currentTarget);
+                } else {
+                    $(event.currentTarget).text(ecn_admin.press_to_copy);
+                }
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(html).then(function() { self.showCopied(event.currentTarget); }, fallback);
+            } else {
+                fallback();
+            }
+        },
+
+        copyFormatted: function(event) {
+            var self = this, html = this.$('#output_html').val();
+            var fallback = function() {
+                self.selectTab('results_tab');
+                var range = document.createRange(), selection = window.getSelection();
+                range.selectNodeContents(self.$('#output')[0]);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                if (document.execCommand('copy')) {
+                    self.showCopied(event.currentTarget);
+                    selection.removeAllRanges();
+                } else {
+                    $(event.currentTarget).text(ecn_admin.press_to_copy);
+                }
+            };
+            if (navigator.clipboard && window.isSecureContext && window.ClipboardItem) {
+                navigator.clipboard.write([new ClipboardItem({
+                    'text/html': new Blob([html], { type: 'text/html' }),
+                    'text/plain': new Blob([this.$('#output').text()], { type: 'text/plain' })
+                })]).then(function() { self.showCopied(event.currentTarget); }, fallback);
+            } else {
+                fallback();
+            }
+        },
+
+        showMessage: function(type, text, suggestion) {
+            var $message = this.$('#ecn_message');
+            $message.removeClass('notice-error notice-warning notice-info').addClass('notice-' + type);
+            $message.find('.ecn-message-text').text(text);
+            if (suggestion && this.$('#events_future_in_days option[value="' + suggestion.days + '"]').length) {
+                this.$('#ecn_suggested_range').text(suggestion.label).data('days', suggestion.days);
+                $message.find('.ecn-message-action').show();
+            } else {
+                $message.find('.ecn-message-action').hide();
+            }
+            $message.show();
+        },
+
+        hideMessage: function() {
+            this.$('#ecn_message').hide();
+        },
+
+        useSuggestedRange: function(event) {
+            this.$('#events_future_in_days').val($(event.currentTarget).data('days'));
+            this.$('#fetch_events').trigger('click');
         },
 
         clearResults: function() {
+            this.hideMessage();
             this.$('.result').hide();
             this.$('#output_html').val('');
             this.$('#output').html('');
@@ -155,6 +224,7 @@ var ecn = ecn || {};
             }
 
             self.hideResults();
+            self.hideMessage();
             self.selectTab('results_tab');
             $.ajax({
                 type: 'POST',
@@ -166,12 +236,21 @@ var ecn = ecn || {};
                     data: $('#ecn-admin form').serialize()
                 },
                 success: function(result) {
+                    if (!result || result.error) {
+                        self.showMessage('error', (result && result.message) || ecn_admin.unknown_error);
+                        return;
+                    }
+                    if (result.empty) {
+                        self.showMessage('warning', result.message, result.suggested_days ? { days: result.suggested_days, label: result.suggested_label } : null);
+                        return;
+                    }
                     self.$('.result').show();
                     self.$('#output_html').val(result.result);
                     self.$('#output').html(result.result);
                 },
-                error: function(v, msg) {
-                    alert(msg);
+                error: function(xhr, status, error) {
+                    var detail = (xhr.responseText || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().substring(0, 300);
+                    self.showMessage('error', ecn_admin.request_failed.replace('%s', (xhr.status || status) + (error ? ' ' + error : '')) + (detail ? ' ' + detail : ''));
                 }
             });
         }

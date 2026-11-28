@@ -145,10 +145,20 @@
 	                <span class="spinner"></span>
                 </div>
 
+                <div id="ecn_message" class="notice inline" role="status" style="display:none;">
+                    <p class="ecn-message-text"></p>
+                    <p class="ecn-message-action" style="display:none;"><button type="button" class="button" id="ecn_suggested_range"></button></p>
+                </div>
+
                 <div class="result">
 	                <?php do_action( 'ecn_main_before_results' ); ?>
 
-                    <div id="copy_paste_info"><?php echo sprintf( esc_html__( 'Copy and paste the result into your Mailchimp, ActiveCampaign, MailPoet or other newsletter sending service.  You will likely want to use the "Results (HTML)" version. %sView a Quick Demo%s', 'event-calendar-newsletter' ), '<a target="_blank" href="http://www.youtube.com/watch?v=4oSIlU541Bo">', '</a>' ); ?></div>
+                    <div id="copy_paste_info"><?php echo sprintf( esc_html__( 'Paste the result into your Mailchimp, ActiveCampaign, MailPoet or other newsletter sending service. Use Copy HTML for an HTML or code block, or Copy formatted text for a visual editor. %sView a Quick Demo%s', 'event-calendar-newsletter' ), '<a target="_blank" href="http://www.youtube.com/watch?v=4oSIlU541Bo">', '</a>' ); ?></div>
+
+                    <p class="ecn-copy-buttons">
+                        <button type="button" class="button button-primary" id="ecn_copy_html" data-copied="<?php echo esc_attr__( 'Copied', 'event-calendar-newsletter' ); ?>"><?php echo esc_html__( 'Copy HTML', 'event-calendar-newsletter' ); ?></button>
+                        <button type="button" class="button" id="ecn_copy_formatted" data-copied="<?php echo esc_attr__( 'Copied', 'event-calendar-newsletter' ); ?>"><?php echo esc_html__( 'Copy formatted text', 'event-calendar-newsletter' ); ?></button>
+                    </p>
 
                     <h2 class="nav-tab-wrapper">
                         <a id="results_tab" class="nav-tab nav-tab-active"><?php echo esc_html( __( 'Result', 'event-calendar-newsletter' ) ); ?></a>
@@ -159,7 +169,6 @@
                         <span id="output"></span>
                     </div>
                     <div id="results_html" class="tab_container">
-                        <p><button id="select_html_results" class="btn"><?php echo esc_html( __( 'Select All Text', 'event-calendar-newsletter' ) ); ?></button></p>
                         <textarea id="output_html" rows="10" cols="80"></textarea>
                     </div>
 

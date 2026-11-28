@@ -1,6 +1,7 @@
 #ecn-admin .spinner { float: none; }
 #ecn-admin .nav-tab { cursor: pointer; }
-#ecn-admin #select_html_results { margin-top: 20px; }
+#ecn-admin .ecn-copy-buttons { margin: 16px 0 0; }
+#ecn-admin #ecn_message { margin: 16px 0; }
 #ecn-admin #results { padding-top: 20px; }
 #copy_paste_info { padding: 20px; background-color: white; }
 #ecn-admin .leftcol { width: 70%; float: left; }
