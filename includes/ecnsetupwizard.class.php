@@ -21,7 +21,7 @@ if ( ! class_exists( 'ECNSetupWizard' ) ) {
                 return;
             }
             add_action( 'admin_menu', [ $this, 'admin_menu' ], 20 );
-            add_action( 'admin_head', [ $this, 'hide_menu_item' ] );
+            add_filter( 'plugin_action_links', [ $this, 'plugin_action_links' ], 10, 2 );
             add_action( 'admin_init', [ $this, 'maybe_redirect' ] );
             add_action( 'admin_init', [ $this, 'maybe_skip' ] );
             add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_scripts' ] );
@@ -46,15 +46,28 @@ if ( ! class_exists( 'ECNSetupWizard' ) ) {
             return apply_filters( 'ecn_admin_capability', 'add_users' );
         }
 
+        /**
+         * Listed in the Event Calendar Newsletter menu after Settings, so the wizard can be run again at any time.
+         */
         public function admin_menu() {
-            add_submenu_page( 'eventcalendarnewsletter', __( 'Event Calendar Newsletter Setup', 'event-calendar-newsletter' ), __( 'Setup', 'event-calendar-newsletter' ), $this->get_capability(), self::PAGE, [ $this, 'page' ] );
+            add_submenu_page( 'eventcalendarnewsletter', __( 'Event Calendar Newsletter Setup', 'event-calendar-newsletter' ), __( 'Setup Wizard', 'event-calendar-newsletter' ), $this->get_capability(), self::PAGE, [ $this, 'page' ] );
         }
 
         /**
-         * The page stays registered, so it can be opened from its links, but is not listed in the menu.
+         * Adds a Setup Wizard link to the plugin's row on the Plugins page, for the free plugin or Pro (which loads
+         * this file from its core folder).
+         *
+         * @param array  $links       Action links.
+         * @param string $plugin_file Plugin path relative to the plugins folder.
+         *
+         * @return array
          */
-        public function hide_menu_item() {
-            remove_submenu_page( 'eventcalendarnewsletter', self::PAGE );
+        public function plugin_action_links( $links, $plugin_file ) {
+            $main_file = defined( 'ECN_PRO_PLUGIN_FILE' ) ? ECN_PRO_PLUGIN_FILE : dirname( __DIR__ ) . '/event-calendar-newsletter.php';
+            if ( plugin_basename( $main_file ) !== $plugin_file || ! current_user_can( $this->get_capability() ) ) {
+                return $links;
+            }
+            return array_merge( [ 'ecn-setup' => '<a href="' . esc_url( self::get_url() ) . '">' . esc_html__( 'Setup Wizard', 'event-calendar-newsletter' ) . '</a>' ], $links );
         }
 
         /**
@@ -165,7 +178,7 @@ if ( ! class_exists( 'ECNSetupWizard' ) ) {
                 'ecn_setup_email_tools',
                 [
                     'mailchimp' => [ 'Mailchimp', __( 'In the email builder, add a Code block (or open a Text block\'s code view) and paste the HTML.', 'event-calendar-newsletter' ) ],
-                    'mailpoet' => [ 'MailPoet', __( 'Paste the formatted text into a Text block. Pasting HTML into a source code box can drop the images.', 'event-calendar-newsletter' ) ],
+                    'mailpoet' => [ 'MailPoet', __( 'In the classic editor, paste the formatted text into a Text block, then add event images with Image blocks, because Text blocks drop images. In the new block editor (beta), paste the formatted text and the images come along.', 'event-calendar-newsletter' ) ],
                     'fluentcrm' => [ 'FluentCRM', __( 'In the email editor, add a Custom HTML block and paste the HTML.', 'event-calendar-newsletter' ) ],
                     'brevo' => [ 'Brevo', __( 'In the drag and drop editor, add an HTML block and paste the HTML.', 'event-calendar-newsletter' ) ],
                     'activecampaign' => [ 'ActiveCampaign', __( 'Add an HTML block, or a Text block in code view, and paste the HTML.', 'event-calendar-newsletter' ) ],
