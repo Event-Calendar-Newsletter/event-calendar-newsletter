@@ -19,6 +19,7 @@ if ( ! class_exists( 'ECNCalendarFeedEventin' ) ) {
                 'end_date',
                 'end_time',
                 'title',
+                'all_day',
                 'description',
                 'excerpt',
                 'location_name',
