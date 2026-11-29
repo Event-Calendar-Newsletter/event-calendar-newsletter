@@ -177,7 +177,7 @@ if ( ! class_exists( 'ECNSetupWizard' ) ) {
 
         /**
          * Where "See how Pro automates ..." goes for each email tool: the tool's guide on eventcalendarnewsletter.com,
-         * with free=1 so the page shows that automation needs Pro, or the features page for tools without a guide yet.
+         * with free=1 so the page shows that automation needs Pro, or the features page for tools without a guide.
          *
          * @param string $tool Email tool identifier from get_email_tools().
          *
@@ -189,6 +189,7 @@ if ( ! class_exists( 'ECNSetupWizard' ) ) {
                 [
                     'mailchimp' => 'docs/creating-an-automatic-mailing-of-your-events-with-mailchimp/',
                     'mailpoet' => 'docs/mailpoet-support/',
+                    'fluentcrm' => 'docs/fluentcrm/',
                     'brevo' => 'docs/brevo/',
                     'activecampaign' => 'docs/tutorial-active-campaign/',
                     'newsletter' => 'docs/newsletter-support/',
