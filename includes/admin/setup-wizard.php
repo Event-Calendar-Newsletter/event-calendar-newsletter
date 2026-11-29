@@ -145,7 +145,7 @@ $steps = [
                     <div class="ecn-setup-pro" data-tool="<?php echo esc_attr( $tool ); ?>" hidden>
                         <p class="ecn-setup-label"><?php echo esc_html__( 'Skip the copy and paste for every newsletter', 'event-calendar-newsletter' ); ?></p>
                         <p><?php echo esc_html( sprintf( __( 'Event Calendar Newsletter Pro keeps these settings as a saved template and adds your upcoming events to your %s emails automatically.', 'event-calendar-newsletter' ), $details[0] ) ); ?></p>
-                        <p><a class="button" target="_blank" href="<?php echo esc_url( 'https://eventcalendarnewsletter.com/pro/?utm_source=plugin&utm_medium=link&utm_campaign=setup-wizard&utm_content=' . $tool ); ?>"><?php echo esc_html( sprintf( __( 'See how Pro automates %s', 'event-calendar-newsletter' ), $details[0] ) ); ?></a></p>
+                        <p><a class="button" target="_blank" href="<?php echo esc_url( ECNSetupWizard::get_pro_automation_url( $tool ) ); ?>"><?php echo esc_html( sprintf( __( 'See how Pro automates %s', 'event-calendar-newsletter' ), $details[0] ) ); ?></a></p>
                     </div>
                 <?php endforeach; ?>
             <?php endif; ?>

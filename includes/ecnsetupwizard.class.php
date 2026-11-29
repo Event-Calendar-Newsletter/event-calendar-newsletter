@@ -176,6 +176,39 @@ if ( ! class_exists( 'ECNSetupWizard' ) ) {
         }
 
         /**
+         * Where "See how Pro automates ..." goes for each email tool: the tool's guide on eventcalendarnewsletter.com,
+         * with free=1 so the page shows that automation needs Pro, or the features page for tools without a guide yet.
+         *
+         * @param string $tool Email tool identifier from get_email_tools().
+         *
+         * @return string
+         */
+        public static function get_pro_automation_url( $tool ) {
+            $guides = apply_filters(
+                'ecn_setup_pro_automation_guides',
+                [
+                    'mailchimp' => 'docs/creating-an-automatic-mailing-of-your-events-with-mailchimp/',
+                    'mailpoet' => 'docs/mailpoet-support/',
+                    'brevo' => 'docs/brevo/',
+                    'activecampaign' => 'docs/tutorial-active-campaign/',
+                    'newsletter' => 'docs/newsletter-support/',
+                ]
+            );
+            $args = [
+                'utm_source' => 'plugin',
+                'utm_medium' => 'link',
+                'utm_campaign' => 'setup-wizard',
+                'utm_content' => $tool,
+            ];
+
+            if ( isset( $guides[$tool] ) ) {
+                return add_query_arg( array_merge( [ 'free' => 1 ], $args ), 'https://eventcalendarnewsletter.com/' . $guides[$tool] );
+            }
+
+            return add_query_arg( $args, 'https://eventcalendarnewsletter.com/features/' );
+        }
+
+        /**
          * Each available calendar with its upcoming events: the number in the next 90 days and the next one within a
          * year.
          *
