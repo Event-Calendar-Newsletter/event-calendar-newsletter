@@ -1,3 +1,3 @@
-significance: minor
+significance: major
 type: added
 entry: A setup wizard opens after the plugin is first activated. It finds your calendar, previews your events in each design, asks which email tool you use, and gets the newsletter ready to copy with paste steps for that tool. Run it again any time from Event Calendar Newsletter > Setup Wizard or the Plugins page.
