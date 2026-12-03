@@ -166,6 +166,10 @@ var ecn = ecn || {};
                     data: $('#ecn-admin form').serialize()
                 },
                 success: function(result) {
+                    if (result && result.error) {
+                        alert(result.message);
+                        return;
+                    }
                     self.$('.result').show();
                     self.$('#output_html').val(result.result);
                     self.$('#output').html(result.result);
