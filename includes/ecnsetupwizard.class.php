@@ -383,6 +383,11 @@ if ( ! class_exists( 'ECNSetupWizard' ) ) {
 
             if ( ! count( $data['events'] ) ) {
                 $response = array_merge( $response, $ecn_admin_class->get_no_events_response( $data ) );
+
+                // The main page's message points to its filters, which the wizard does not have.
+                if ( empty( $response['next_event'] ) ) {
+                    $response['message'] = __( 'There are no upcoming events in the next 12 months. Add an event to your calendar to see it in the preview.', 'event-calendar-newsletter' );
+                }
             }
             wp_send_json( $response );
         }
