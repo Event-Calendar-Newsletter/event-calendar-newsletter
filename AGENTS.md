@@ -49,6 +49,7 @@ Free: The Events Calendar (`the-events-calendar`), Events Manager (`events-manag
 - `includes/ecncalendarevent.class.php`: an event and the format tag replacement; `get_available_format_tags()`.
 - `includes/ecncalendarfeed*.class.php`: one class per calendar; register new ones in `ECNCalendarFeedFactory` (Pro uses the `ecn_available_plugins` filter).
 - `includes/output_formats/`: built-in designs, applied through the `ecn_output_format` filter.
+- `includes/ecnsetupwizard.class.php` and `includes/admin/setup-wizard.php`: the first-run setup wizard (`admin.php?page=ecn-setup`, listed as Setup Wizard in the menu and on the Plugins page). It lists calendars and counts events through `ECNCalendarFeedFactory` and `get_events()`, so a new calendar class shows up there without wizard changes. Its preview saves nothing; finishing saves only the calendar, range, design and `email_tool`. Pro hooks `ecn_setup_wizard_done_step_before` and `ecn_setup_wizard_saved`.
 - `includes/abilities.php`: Abilities API integration. Pro extends it through the `ecn_abilities_settings_properties`, `ecn_available_designs` and `ecn_available_group_events` filters.
 
 ## Rules for changes

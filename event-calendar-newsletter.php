@@ -44,6 +44,9 @@ require_once __DIR__ . '/includes/ecncalendarfeed.class.php';
 require_once __DIR__ . '/includes/ecncalendarfeedfactory.class.php';
 require_once __DIR__ . '/includes/ecnsettings.class.php';
 require_once __DIR__ . '/includes/abilities.php';
+require_once __DIR__ . '/includes/ecnsetupwizard.class.php';
+
+register_activation_hook( __FILE__, [ 'ECNSetupWizard', 'activated' ] );
 
 // Supported plugins
 require_once __DIR__ . '/includes/ecncalendarfeedajaxcalendar.class.php';
