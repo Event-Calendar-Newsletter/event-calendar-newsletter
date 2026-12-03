@@ -1,0 +1,3 @@
+significance: minor
+type: added
+entry: When no events match, the admin page now says so, names the next upcoming event, and offers a longer date range that includes it.

@@ -60,6 +60,16 @@ if ( ! class_exists( 'ECNAdmin' ) ) {
         public function enqueue_scripts() {
             wp_register_script( 'ecn.admin.js', plugins_url( 'js/admin.js', __FILE__ ), [ 'jquery', 'backbone', 'underscore', 'jquery-ui-core', 'jquery-ui-sortable' ], ECN_VERSION );
             wp_enqueue_script( 'ecn.admin.js' );
+            wp_localize_script(
+                'ecn.admin.js',
+                'ecn_admin',
+                [
+                    /* translators: %s: HTTP status, such as "500 Internal Server Error" */
+                    'request_failed' => __( 'Generating the events failed (%s). Another plugin or the theme may have caused a PHP error; check the PHP error log for details.', 'event-calendar-newsletter' ),
+                    'press_to_copy' => __( 'Selected: press Ctrl+C or Cmd+C to copy', 'event-calendar-newsletter' ),
+                    'unknown_error' => __( 'Generating the events failed with an unknown error.', 'event-calendar-newsletter' ),
+                ]
+            );
             wp_register_style( 'ecn.admin.css', plugins_url( 'css/admin.css', __FILE__ ), false, ECN_VERSION );
             wp_enqueue_style( 'ecn.admin.css' );
         }
@@ -284,20 +294,140 @@ if ( ! class_exists( 'ECNAdmin' ) ) {
             }
             $data = $this->process_and_sanitize_data( $data );
             $this->save_last_run_data( $data );
+
+            try {
+                $data['events'] = $this->get_events( $data );
+            } catch ( Exception $e ) {
+                die( json_encode( [ 'error' => true, 'message' => $e->getMessage() ] ) );
+            }
             $output = $this->process_output( $data );
 
-            if ( is_string( $output ) ) {
-                echo json_encode(
-                    [
-                        'success' => true,
-                        'result' => $output,
-                    ]
-                );
-            } else {
+            if ( ! is_string( $output ) ) {
                 // Exception
-                echo json_encode( [ 'error' => true, 'message' => $output->getMessage() ] );
+                die( json_encode( [ 'error' => true, 'message' => $output->getMessage() ] ) );
             }
+
+            $response = [
+                'success' => true,
+                'result' => $this->strip_page_builder_shortcodes( $output ),
+            ];
+
+            if ( ! count( $data['events'] ) ) {
+                $response = array_merge( $response, $this->get_no_events_response( $data ) );
+            }
+            echo json_encode( $response );
             die();
+        }
+
+        /**
+         * Remove page builder shortcodes (WPBakery, Avada, Divi and others) that event descriptions carry into the
+         * output. Only the shortcode tags are removed, not the text between them.
+         *
+         * Used only for output generated on the admin page, so saved templates and feeds are unchanged.
+         *
+         * @since [version]
+         *
+         * @param string $output
+         *
+         * @return string
+         */
+        public function strip_page_builder_shortcodes( $output ) {
+            $prefixes = apply_filters( 'ecn_page_builder_shortcode_prefixes', [ 'vc_', 'fusion_', 'et_pb_', 'av_', 'cs_', 'mk_', 'themify_', 'tatsu_', 'fl_builder' ] );
+
+            if ( empty( $prefixes ) ) {
+                return $output;
+            }
+            $prefixes = array_map(
+                function ( $prefix ) {
+                    return preg_quote( $prefix, '/' );
+                },
+                $prefixes
+            );
+
+            return preg_replace( '/\[\/?(?:' . implode( '|', $prefixes ) . ')[\w-]*(?:\s[^\]]*)?\]/', '', $output );
+        }
+
+        /**
+         * Explain an empty result: name the next upcoming event, and suggest the shortest "Future Events to Use"
+         * option that would include it.
+         *
+         * @since [version]
+         *
+         * @param array $data Sanitized form data.
+         *
+         * @return array With 'empty', 'message', and when an event is found 'next_event', 'suggested_days' and 'suggested_label'.
+         */
+        public function get_no_events_response( $data ) {
+            $response = [
+                'empty' => true,
+                'message' => __( 'No events match these settings.', 'event-calendar-newsletter' ),
+            ];
+
+            $search = $data;
+            unset( $search['events'], $search['events_offset_in_days'] );
+            $search['events_future_in_days'] = ECN_CUSTOM_DATE_RANGE_DAYS;
+            $search['custom_date_from'] = wp_date( 'Y-m-d' );
+            $search['custom_date_to'] = wp_date( 'Y-m-d', strtotime( '+1 year' ) );
+
+            try {
+                $events = $this->get_events( $search );
+            } catch ( Exception $e ) {
+                $events = [];
+            }
+
+            $next = null;
+
+            foreach ( $events as $event ) {
+                if ( $event->get_start_date() >= time() && ( ! $next || $event->get_start_date() < $next->get_start_date() ) ) {
+                    $next = $event;
+                }
+            }
+
+            if ( ! $next ) {
+                $response['message'] = __( 'No events match these settings, and there are no upcoming events in the next 12 months. Add an event to your calendar, or check the filters above.', 'event-calendar-newsletter' );
+
+                return $response;
+            }
+
+            $date = date_i18n( get_option( 'date_format' ), $next->get_start_date() );
+            $response['message'] = sprintf( __( 'No events match these settings. The next upcoming event is “%1$s” on %2$s.', 'event-calendar-newsletter' ), $next->get_title(), $date );
+            $response['next_event'] = [
+                'title' => $next->get_title(),
+                'date' => $date,
+            ];
+
+            $days_needed = (int) ceil( ( $next->get_start_date() - time() ) / DAY_IN_SECONDS );
+
+            foreach ( $this->get_future_events_options() as $days => $label ) {
+                if ( $days >= $days_needed && $days > intval( $data['events_future_in_days'] ) ) {
+                    $response['suggested_days'] = $days;
+                    $response['suggested_label'] = sprintf( __( 'Show events in the next %s', 'event-calendar-newsletter' ), $label );
+                    break;
+                }
+            }
+
+            return $response;
+        }
+
+        /**
+         * The standard "Future Events to Use" choices, in days, with their labels.
+         *
+         * @since [version]
+         *
+         * @return array
+         */
+        public function get_future_events_options() {
+            $options = [];
+
+            for ( $i = 1; $i < 4; $i++ ) {
+                $options[$i * 7] = sprintf( _n( '%d week', '%d weeks', $i, 'event-calendar-newsletter' ), $i );
+            }
+
+            for ( $i = 1; $i <= 12; $i++ ) {
+                $options[$i * 30] = sprintf( _n( '%d month', '%d months', $i, 'event-calendar-newsletter' ), $i );
+            }
+
+            return $options;
         }
 
         public function is_data_valid( $data ) {

@@ -1,0 +1,3 @@
+significance: patch
+type: fixed
+entry: Page builder shortcodes (WPBakery, Avada, Divi and others) in event descriptions no longer show in the output generated on the admin page.

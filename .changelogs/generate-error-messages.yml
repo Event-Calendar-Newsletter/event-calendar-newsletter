@@ -1,0 +1,3 @@
+significance: patch
+type: fixed
+entry: Errors while generating events now show their message on the page instead of a pop-up that only says "error".
