@@ -10,6 +10,9 @@ if ( ! class_exists( 'ECNCalendarFeedFactory' ) ) {
                                                         'Ai1ec',
                                                         'EventsManager',
                                                         'EventOrganiser',
+                                                        'WPEventManager',
+                                                        'Eventin',
+                                                        'SugarCalendar',
                                                     ];
 
         public static function create( $identifier ) {

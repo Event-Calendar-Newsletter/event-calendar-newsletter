@@ -52,6 +52,9 @@ require_once __DIR__ . '/includes/ecncalendarfeedgooglecalendarevents.class.php'
 require_once __DIR__ . '/includes/ecncalendarfeedai1ec.class.php';
 require_once __DIR__ . '/includes/ecncalendarfeedeventsmanager.class.php';
 require_once __DIR__ . '/includes/ecncalendarfeedeventorganiser.class.php';
+require_once __DIR__ . '/includes/ecncalendarfeedwpeventmanager.class.php';
+require_once __DIR__ . '/includes/ecncalendarfeedeventin.class.php';
+require_once __DIR__ . '/includes/ecncalendarfeedsugarcalendar.class.php';
 
 // Upgrade link
 if ( ! function_exists( 'ecn_add_action_links' ) ) {
@@ -124,12 +127,12 @@ if ( ! function_exists( 'ecn_available_pro_calendars' ) ) {
             $calendars[] = 'My Calendar';
         }
 
-        if ( function_exists( 'sugar_calendar' ) ) {
-            $calendars[] = 'Sugar Calendar';
-        }
-
         if ( defined( 'EVENTKOI_VERSION' ) ) {
             $calendars[] = 'EventKoi';
+        }
+
+        if ( defined( 'MPWEM_PLUGIN_VERSION' ) ) {
+            $calendars[] = 'Event Booking Manager for WooCommerce';
         }
 
         return $calendars;
